@@ -32,7 +32,7 @@ export const products: Product[] = [
   },
   {
     slug: 'docmotez', name: 'DocMotez', category: 'Clinical & Healthcare Management Platform', industry: 'Healthcare',
-    url: 'https://docmotez.com/', cta: 'Request Demo', image: '/images/docmotez-app.webp', imageSize: [849, 1519], frame: 'phone',
+    url: 'https://docmotez.com/', cta: 'Request Demo', image: '/images/docmotez-app.webp', imageSize: [821, 1500], frame: 'phone',
     imageAlt: 'DocMotez mobile app home screen with a Book Appointment button',
     stores: [
       ['Patient app on Google Play', 'https://play.google.com/store/apps/details?id=com.docmotez.patient'],

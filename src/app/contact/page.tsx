@@ -10,12 +10,12 @@ export const metadata = meta('Contact Us – Start Your Software Project', 'Cont
 export default function Contact() {
   return (
     <>
-      <PageHero eyebrow="Contact" title="Tell us what you want to build" crumbs={[['Contact', '/contact']]}
+      <PageHero eyebrow="Contact" title="Tell us what you *want to build*" crumbs={[['Contact', '/contact']]}
         intro="Share a few details and our team will get back to you." />
-      <Section tone="paper" id="enquiry">
+      <Section tone="paper" id="enquiry" arc>
         <div className="wrap grid items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
           <div className="rounded-[36px] border border-(--line) bg-white p-6 shadow-2xl shadow-indigo-950/5 md:p-12">
-            <h2 className="mb-6 text-3xl font-bold">Project enquiry</h2>
+            <h2 className="mb-6 fs-card font-bold">Project enquiry</h2>
             <ContactForm />
           </div>
           <div className="space-y-5 self-start lg:top-28 lg:[@media(min-height:700px)]:sticky">
@@ -41,7 +41,7 @@ export default function Contact() {
       </Section>
       <Section id="offices">
         <div className="wrap">
-          <Heading title="Office locations" />
+          <Heading title="Office *locations*" />
           <div className="grid gap-5 md:grid-cols-2">
             {site.offices.map((o, i) => (
               <Reveal key={o.label} delay={i * 120} className="h-full">

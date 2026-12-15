@@ -1,9 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* A mouse (not touch) with motion allowed: where pointer-following effects run. Keep in step with ServiceIndex.tsx. */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference));
+
 @theme inline {
   --font-display: var(--font-head), system-ui, sans-serif;
   --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-accent: var(--font-acc), ui-serif, Georgia, serif;
   --color-paper: #f8f5fa;
   --color-brand: #d6245f; /* logo pink, deepened so white text stays readable */
   --color-pink: #f6447e;
@@ -11,6 +15,7 @@
   --animate-marquee: marquee 38s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
   --animate-spin-slow: spin 18s linear infinite;
+  --animate-twinkle: twinkle 3.4s ease-in-out infinite;
 }
 
 /* Real variables (not inline) so the light theme can swap them inside dark areas. */
@@ -20,18 +25,55 @@
   --color-ember: #ff8e01;
 }
 
+/* The serif accent runs brand to plum on light surfaces and pink to ember on dark ones. */
+:root { --acc-a: #d6245f; --acc-b: #5b1280; --star: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.themed, .cta-band { --acc-a: #f6447e; --acc-b: #ff9a2b; }
+
 /* Dark is the original design. In light, ".themed" areas swap white and ink; ".solid" elements inside keep the originals. */
 [data-theme="light"] body { background: #fff; }
-[data-theme="light"] .themed { --color-white: #150838; --color-ink: #fbf7fc; --color-navy: #fff; --color-ember: #a84f06; --muted: #4f466b; --line: #e8deea; --accent: #c01a55; --shade: #fbf7fc; }
+[data-theme="light"] .themed { --color-white: #150838; --color-ink: #fbf7fc; --color-navy: #fff; --color-ember: #a84f06; --muted: #4f466b; --line: #e8deea; --accent: #c01a55; --shade: #fbf7fc; --acc-a: #d6245f; --acc-b: #5b1280; }
 [data-theme="light"] .solid { --color-white: #fff; --color-ink: #080131; --color-navy: #15033f; --color-ember: #ff8e01; }
 .light-only { display: none; }
 [data-theme="light"] .light-only { display: revert; }
 [data-theme="light"] .dark-only { display: none; }
 [data-theme="light"] .cta-band { --color-ink: #3d0f66; }
 
+/* Type scale for headings and other large text: one size for each kind, set here. Body and interface text use the fixed steps (text-sm, text-base, text-lg).
+   Each size grows smoothly with the screen from a 320px phone to a laptop (no jumps at breakpoints) and eases off on short screens (the vh part).
+   From 1600px wide the root size grows instead (see html below) and carries every size, gap and container up with it.
+   The note after each line is the size in px on a 320px phone and where it ends up on a laptop. */
+:root {
+  --fs-hero: clamp(1.75rem, min(0.525rem + 7.07vw, 10vh), 4rem);        /* home headline in one column: 31, 64 from 790 */
+  --fs-hero-split: clamp(2.5rem, min(5.2vw - 0.3rem, 9.5vh), 4rem);    /* home headline beside the product ring, kept to three lines: 48 at 1024, 64 from 1330 */
+  --fs-page: clamp(1.875rem, min(0.92rem + 4.77vw, 11vh), 4.5rem);      /* inner page headline: 30 to 72 */
+  --fs-article: clamp(1.625rem, min(0.943rem + 3.41vw, 9vh), 3.5rem);   /* article headline: a step down, so long titles stay on few lines: 26 to 56 */
+  --fs-cta: clamp(2rem, min(0.929rem + 5.354vw, 12vh), 5.5rem);         /* closing call to action: 32 to 88 */
+  --fs-section: clamp(1.75rem, min(1.167rem + 2.917vw, 8.5vh), 3.5rem); /* section heading: 28 to 56 */
+  --fs-statement: clamp(1.25rem, min(0.829rem + 2.103vw, 6vh), 2.625rem); /* large statements and index rows: 20 to 42 */
+  --fs-giant: clamp(2rem, 0.916rem + 5.42vw, 5.5rem);                   /* industries marquee: 32 to 88 */
+  --fs-ribbon: clamp(1.375rem, 0.875rem + 2.5vw, 2.875rem);             /* tagline ribbons: 22 to 46 */
+  --fs-figure: clamp(2.5rem, 1.5rem + 5vw, 4.5rem);                     /* headline figures: 40 to 72 */
+  --fs-name: clamp(1.875rem, 1.3rem + 2.8vw, 3rem);                     /* product and publication names: 30 to 48 */
+  --fs-card: clamp(1.5rem, 1.27rem + 0.946vw, 1.875rem);                /* large card titles: 24 to 30 */
+  --fs-title: clamp(1.25rem, 0.95rem + 1.5vw, 1.875rem);                /* long titles on cards: 20 to 30 */
+}
+@utility fs-hero { font-size: var(--fs-hero); }
+@utility fs-hero-split { font-size: var(--fs-hero-split); }
+@utility fs-page { font-size: var(--fs-page); }
+@utility fs-article { font-size: var(--fs-article); }
+@utility fs-cta { font-size: var(--fs-cta); }
+@utility fs-statement { font-size: var(--fs-statement); }
+@utility fs-giant { font-size: var(--fs-giant); }
+@utility fs-ribbon { font-size: var(--fs-ribbon); }
+@utility fs-figure { font-size: var(--fs-figure); line-height: var(--tw-leading, 1); }
+@utility fs-name { font-size: var(--fs-name); line-height: var(--tw-leading, 1.1); }
+@utility fs-card { font-size: var(--fs-card); line-height: var(--tw-leading, 1.25); }
+@utility fs-title { font-size: var(--fs-title); line-height: var(--tw-leading, 1.3); }
+
 @layer base {
-  /* Large monitors: grow the root size so text, spacing and containers (all rem) scale together. */
-  @media (min-width: 1600px) and (min-height: 800px) { html { font-size: clamp(1rem, 0.5vw + 0.5rem, 1.375rem); } }
+  /* Large monitors: from 1600px wide the root size grows, so text, spacing and containers (all rem) scale together, up to 4K.
+     A short window holds it back, because the hero and the pinned sections still have to fit the screen. */
+  html { font-size: clamp(1rem, min(0.5vw + 0.5rem, 1.85vh), 1.75rem); }
   body { @apply bg-ink text-ink antialiased font-sans; overflow-x: clip; }
   h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; }
   p { text-wrap: pretty; }
@@ -42,11 +84,14 @@
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8; }
-  .h-display { @apply font-bold tracking-[-0.04em] leading-[1.02] text-[clamp(2.4rem,min(8vw,12.5vh),6.75rem)]; }
-  .h-section { @apply font-bold tracking-[-0.032em] leading-[1.08] text-[clamp(1.9rem,min(4.8vw,8.5vh),4rem)]; }
-  .eyebrow { @apply mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em]; }
-  .eyebrow::before { content: ""; @apply h-px w-8 bg-current; }
+  /* Full width of the screen with a side gutter that grows with it, up to a cap that only very large monitors reach. */
+  .wrap { @apply mx-auto w-full max-w-[128rem] px-5 sm:px-8 lg:px-[clamp(2rem,3.5vw,5rem)]; }
+  .h-section { @apply font-bold tracking-[-0.032em] leading-[1.08]; font-size: var(--fs-section); }
+  /* Room for the italic accent to lean past the end of a line without leaving the heading box. */
+  h1, .h-section, .cta-band h2 { padding-right: 0.08em; }
+  .eyebrow { @apply mb-5 inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.2em]; }
+  /* The logo's star marks every section label. */
+  .eyebrow::before { content: ""; @apply size-3 flex-none bg-current; clip-path: var(--star); animation: twinkle 3.4s ease-in-out infinite; }
   .text-gradient { background: linear-gradient(100deg, #f6447e 15%, #ff8e01 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .glass { @apply border border-white/10 bg-white/[0.06] backdrop-blur-xl; }
   .grid-lines { background-image: linear-gradient(rgb(190 150 255 / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(190 150 255 / 0.08) 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(ellipse at 50% 40%, #000 10%, transparent 72%); }
@@ -54,6 +99,45 @@
   .spotlight { position: relative; isolation: isolate; }
   .spotlight::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity 0.3s; background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgb(246 68 126 / 0.2), transparent 65%); }
   .spotlight:hover::after { opacity: 1; }
+
+  /* Italic serif words inside the grotesque headlines. --k of --n places each word on one shared gradient. */
+  .accent {
+    font-family: var(--font-accent); font-style: italic; font-weight: 400; font-size: 1.1em; line-height: 0.95; letter-spacing: -0.012em;
+    padding: 0.12em 0.1em 0.2em 0.02em; margin: -0.12em -0.07em -0.2em 0;
+    background-image: linear-gradient(100deg, var(--acc-a) 8%, var(--acc-b) 92%);
+    background-size: calc(var(--n, 1) * 100%) 100%; background-position: calc(var(--k, 0) / max(var(--n, 1) - 1, 1) * 100%) 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* Fine film grain over the dark areas. */
+  .grain { pointer-events: none; position: absolute; inset: 0; opacity: 0.06; background-size: 200px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  [data-theme="light"] .themed > .grain { opacity: 0; }
+
+  /* A curved top edge that flattens as its section scrolls up. The fill takes the section's background. */
+  .arc { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: clamp(2.5rem, 9vw, 9rem); overflow: hidden; pointer-events: none; }
+  .arc-fill { position: absolute; inset: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: 50% 100%; }
+
+  /* Product cards that pile up while scrolling. Each stops one tab height lower than the one before, so its top bar stays visible,
+     and a card is only as tall as the room left under all the tabs. */
+  .stack { --top: 5.25rem; --tab: 2.5rem; --max: 36rem; --h: auto; display: flex; flex-direction: column; gap: 1.5rem; }
+  .stack-card { display: flex; flex-direction: column; height: var(--h); }
+  .stack-tab { flex: none; height: var(--tab); border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+  .stack-body { display: grid; flex: 1; min-height: 0; grid-template-rows: 13rem auto; }
+  @media (min-width: 48rem) { .stack { --tab: 3.25rem; --max: 44rem; } .stack-body { grid-template-rows: 22rem auto; } }
+  @media (min-width: 64rem) { .stack { --top: 6.5rem; --tab: clamp(2.5rem, 6.4vh, 3.5rem); --max: 32rem; --h: 30rem; } .stack-body { grid-template-columns: 1fr 1fr; grid-template-rows: 100%; } }
+  /* They pile up only where a card keeps room for its picture under all the tabs; elsewhere they simply follow one another. */
+  @media (min-width: 22.5rem) and (max-width: 29.99rem) and (min-height: 640px), (max-width: 47.99rem) and (min-height: 800px), (min-width: 48rem) and (min-height: 860px), (min-width: 64rem) and (min-height: 600px) {
+    .stack { --h: min(var(--max), 100svh - var(--top) - (var(--count) - 1) * var(--tab) - 1rem); }
+    /* The bottom margin makes every card let go at the same moment, so the pile leaves as one. The next card's negative top margin takes the space back. */
+    .stack > li { position: sticky; top: calc(var(--top) + var(--i) * var(--tab)); margin-bottom: calc((var(--count) - 1 - var(--i)) * var(--tab)); }
+    .stack > li + li { margin-top: calc((var(--i) - var(--count)) * var(--tab)); }
+    @media (max-width: 63.99rem) { .stack-body { grid-template-rows: minmax(0, 1fr) auto; } }
+  }
+
+  /* Marquee text that is decoration only stays out of the page text. */
+  .ghost::before { content: attr(data-t); }
+  /* Drawn as a thick stroke with the fill painted over its inner half, so overlapping letter parts do not show through. */
+  .outline-text { color: var(--fill, #fff); -webkit-text-stroke: 3px var(--stroke, rgb(8 1 49 / 0.32)); paint-order: stroke fill; }
 }
 
 /* Hero: a grid revealed around the pointer, and the comet circling the turntable. */
@@ -61,17 +145,34 @@
 .hero-comet { stroke-dasharray: 9 91; animation: comet 9s linear infinite; }
 @keyframes comet { to { stroke-dashoffset: -100; } }
 
-/* Services rail on short screens: tighter heading and cards, so nothing is clipped. */
+/* Services rail while pinned: the heading, the cards and the progress bar share one screen, so their type follows the screen height as well.
+   The cards take whatever height is left (see ServicesRail.tsx), so nothing is clipped. */
+.is-pinned .rail-title { font-size: min(var(--fs-section), 4.6vh); }
+.is-rail .rail-card h3 { font-size: min(var(--fs-card), 3.7vh); }
+@media (min-width: 40rem) {
+  .is-pinned .rail-title { font-size: min(var(--fs-section), 7vh); }
+  .is-rail .rail-card p { font-size: clamp(0.875rem, 2.2vh, 1rem); }
+}
+@media (min-width: 64rem) { .is-pinned .rail-title { font-size: var(--fs-section); } }
+/* Short screens, most laptops among them: the cards tighten up, and on a wide screen the heading runs on a single line. */
 @media (max-height: 760px) {
-  .is-pinned .rail-title { font-size: 1.75rem; }
-  .is-rail .rail-card { height: min(26.875rem, calc(100svh - 17rem)); --pad: 1.25rem; }
-  .is-rail .rail-card h3 { padding-top: 0.5rem; font-size: 1.375rem; line-height: 1.2; }
-  .is-rail .rail-card p { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.4; }
+  .is-rail .rail-card { --pad: 1.25rem; }
+  .is-rail .rail-card h3 { padding-top: 0.5rem; line-height: 1.2; }
+  .is-rail .rail-card p { margin-top: 0.5rem; line-height: 1.4; }
   .is-rail .rail-card .rail-more { margin-top: 0.75rem; }
 }
-@media (max-height: 760px) and (max-width: 640px) {
-  .is-pinned .rail-title { font-size: 1.5rem; }
-  .is-rail .rail-card h3 { font-size: 1.25rem; }
+@media (min-width: 64rem) and (max-height: 760px) {
+  .is-pinned .rail-title { max-width: none; font-size: min(4vw, 7.5vh, 3.25rem); }
+}
+
+/* Product cards on short laptop windows: the tagline takes the full width, so it stays on two lines, and the features run on from one another. */
+@media (min-width: 64rem) and (max-height: 760px) {
+  .stack-text { gap: 1rem; padding-block: 1.25rem; }
+  .stack-text > p { max-width: none; }
+}
+@media (min-width: 64rem) and (max-height: 640px) {
+  .stack-text { gap: 0.75rem; }
+  .stack-text > ul { flex-flow: row wrap; gap: 0.5rem 1.5rem; }
 }
 
 html.lenis, html.lenis body { height: auto; }
@@ -86,18 +187,117 @@ html.lenis, html.lenis body { height: auto; }
 .reveal.pending[data-fx="scale"] { opacity: 0; transform: scale(0.88); }
 .reveal[data-fx="clip"] { clip-path: inset(0 0 0 0 round 28px); }
 .reveal.pending[data-fx="clip"] { clip-path: inset(48% 0 48% 0 round 28px); }
+/* A slanted slice that opens to the full picture. The open shape is wider than the box, so shadows are kept. */
+.reveal[data-fx="slant"] { clip-path: polygon(-14% -14%, 114% -14%, 114% 114%, -14% 114%); }
+.reveal.pending[data-fx="slant"] { clip-path: polygon(38% 0%, 64% 0%, 46% 100%, 20% 100%); }
 
-.word { display: inline-block; animation: word-in 1s cubic-bezier(.2,.8,.1,1) both; animation-delay: var(--d); }
+/* Headline words rise out of a mask: on load (.word) or when scrolled into view (.rise). */
+.word, .rise .w { display: inline-block; clip-path: inset(-0.14em -0.16em -0.24em -0.08em); }
+.word > span, .rise .w > span { display: inline-block; transform-origin: 0 100%; }
+.word > span { animation: word-in 1.05s cubic-bezier(.2,.75,.1,1) both; animation-delay: var(--d); }
+.rise .w > span { transition: transform 1.05s cubic-bezier(.2,.75,.1,1); transition-delay: calc(var(--d, 0ms) + var(--i) * 55ms); }
+.rise.pending .w > span { transform: translateY(140%) rotate(7deg); }
 .fade-in { animation: fade-in 1s ease both; animation-delay: var(--d, 0ms); }
-.page-in { animation: page-in 0.5s ease both; }
+.page-in { animation: page-in 0.35s ease both; }
 
-@keyframes word-in { from { opacity: 0; transform: translateY(0.7em) rotate(4deg); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+/* Letters roll over to a second copy when their link or button is hovered. */
+.roll-w { display: inline-block; white-space: nowrap; }
+.roll-c { display: inline-block; line-height: 1.3; clip-path: inset(0 -0.1em); }
+.roll-c > span { display: block; position: relative; }
+.roll-c > span::after { content: attr(data-c); position: absolute; left: 0; top: 100%; color: var(--roll, inherit); }
+@media (hover: hover) and (pointer: fine) {
+  .roll-c > span { transition: transform 0.5s cubic-bezier(.65,0,.2,1); transition-delay: calc(var(--i) * 13ms); }
+  :is(a, button):is(:hover, :focus-visible) .roll-c > span { transform: translateY(-100%); }
+}
+
+/* First visit of a session: a counter and a rising ribbon, then the page opens through the logo's star. */
+@property --n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.intro { display: none; }
+html[data-intro] .intro { display: block; position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #080131; color: #fff; animation: intro-iris 1.05s cubic-bezier(.6,.05,.35,1) 1.3s both; }
+.intro-fill { position: absolute; inset: -14vh 0; background: linear-gradient(165deg, #f6447e 0%, #d6245f 30%, #5b1280 68%, #ff8e01 128%); clip-path: polygon(0 14vh, 100% 0, 100% 100%, 0 100%); transform: translateY(101%); animation: intro-fill 1.2s cubic-bezier(.6,0,.25,1) 0.05s forwards; }
+.intro-mark { position: absolute; inset: 0; display: grid; place-items: center; animation: intro-out 0.3s ease 1.25s forwards; }
+.intro-mark img { width: clamp(11rem, 19vw, 17rem); height: auto; animation: intro-pop 0.7s cubic-bezier(.2,.8,.2,1) both; }
+.intro-l, .intro-n { position: absolute; bottom: clamp(1rem, 3vw, 2.5rem); }
+.intro-l { left: clamp(1.25rem, 4vw, 3.5rem); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; animation: intro-out 0.3s ease 1.25s forwards; }
+.intro-n { right: clamp(1.25rem, 4vw, 3.5rem); font-family: var(--font-display); font-weight: 700; font-size: clamp(3.5rem, 13vw, 10rem); line-height: 0.85; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; counter-reset: n var(--n); animation: intro-n 1.2s cubic-bezier(.6,0,.25,1) 0.05s forwards, intro-out 0.3s ease 1.25s forwards; }
+.intro-n::after { content: counter(n); }
+/* The page content eases back into place as the star opens. Transform only, so nothing is hidden from the first paint. */
+html[data-intro] .intro-settle { animation: intro-settle 1.5s cubic-bezier(.2,.8,.2,1) 1.3s both; }
+/* On a first visit the headline is painted at once, under the intro, so the page's main text is on screen from the first frame.
+   Each word is then held out of sight from the moment the star starts to open until its own turn to rise. */
+html[data-intro] .word > span { animation: word-hold calc(var(--d, 0ms) + 60ms) linear 1.3s, word-in 1.05s cubic-bezier(.2,.75,.1,1) calc(1.3s + var(--d, 0ms)); }
+@keyframes word-hold { from, to { transform: translateY(140%) rotate(7deg); } }
+@keyframes intro-n { 0% { --n: 0; } 28% { --n: 34; } 58% { --n: 67; } 100% { --n: 100; } }
+@keyframes intro-fill { 0% { transform: translateY(101%); } 28% { transform: translateY(66%); } 58% { transform: translateY(36%); } 100% { transform: translateY(0); } }
+@keyframes intro-pop { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+@keyframes intro-out { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes intro-settle { from { transform: scale(1.06); } }
+@keyframes intro-iris {
+  from { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+  to { visibility: hidden; clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 50% calc(50% - 240vmax), calc(50% + 54vmax) calc(50% - 54vmax), calc(50% + 240vmax) 50%, calc(50% + 54vmax) calc(50% + 54vmax), 50% calc(50% + 240vmax), calc(50% - 54vmax) calc(50% + 54vmax), calc(50% - 240vmax) 50%, calc(50% - 54vmax) calc(50% - 54vmax), 50% calc(50% - 240vmax)); }
+}
+
+/* Services index: a line draws across the row under the pointer, the other rows step back, and the photo that trails the pointer wipes from one service to the next. */
+.svc-row::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: linear-gradient(90deg, #d6245f, #ff8e01); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
+.svc-row:hover::before, .svc-row:focus-within::before { transform: scaleX(1); }
+.svc-row { transition: opacity 0.35s; }
+@media (hover: hover) and (pointer: fine) { .svc-list:hover > .svc-row:not(:hover) { opacity: 0.4; } }
+.svc-card { opacity: 0; transform: scale(0.5); transition: transform 0.45s cubic-bezier(.2,.8,.2,1), opacity 0.3s; }
+.svc-card[data-on="true"] { opacity: 1; transform: scale(1); }
+.svc-photo { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); }
+.svc-photo[data-state="under"] { clip-path: none; z-index: 1; }
+.svc-photo[data-state="on"] { clip-path: none; z-index: 2; animation: svc-wipe 0.55s cubic-bezier(.76,0,.24,1) both; }
+@keyframes svc-wipe { 0% { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); } 50% { clip-path: polygon(0 64%, 100% 36%, 100% 100%, 0 100%); } 100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+
+/* Between pages: two slanted ribbons cover the screen, the route changes underneath, then they lift away. */
+.curtain { position: fixed; inset: 0; z-index: 90; pointer-events: none; visibility: hidden; }
+.curtain[data-state="cover"] { visibility: visible; pointer-events: auto; }
+.curtain[data-state="reveal"] { visibility: visible; }
+.curtain > span { position: absolute; inset: -16vh 0; clip-path: polygon(0 14vh, 100% 0, 100% calc(100% - 14vh), 0 100%); transform: translateY(101%); will-change: transform; }
+.curtain-a { background: linear-gradient(120deg, #f6447e, #d6245f 40%, #ff8e01); }
+.curtain-b { display: grid; place-items: center; background: #080131; color: #ff8e01; }
+.curtain[data-state="cover"] .curtain-a { animation: curtain-in 0.24s cubic-bezier(.76,0,.24,1) forwards; }
+.curtain[data-state="cover"] .curtain-b { animation: curtain-in 0.24s cubic-bezier(.76,0,.24,1) 0.03s forwards; }
+.curtain[data-state="reveal"] .curtain-b { animation: curtain-out 0.38s cubic-bezier(.76,0,.24,1) forwards; }
+.curtain[data-state="reveal"] .curtain-a { animation: curtain-out 0.38s cubic-bezier(.76,0,.24,1) 0.05s forwards; }
+@keyframes curtain-in { from { transform: translateY(101%); } to { transform: translateY(0); } }
+@keyframes curtain-out { from { transform: translateY(0); } to { transform: translateY(-101%); } }
+
+/* Pointer follower for mouse users. The ring inverts whatever is under it; the label names what a click will do. */
+.cursor-ring, .cursor-tag { position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.cursor-ring[data-on="true"], .cursor-tag[data-on="true"] { opacity: 1; }
+.cursor-ring { mix-blend-mode: difference; }
+.cursor-ring > span { display: block; width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem; border-radius: 9999px; border: 1.5px solid #fff; background: #fff; transform: scale(0.3); transition: transform 0.35s cubic-bezier(.2,.8,.2,1), background-color 0.3s; }
+.cursor-ring[data-mode="link"] > span { transform: scale(1.35); background: transparent; }
+.cursor-ring[data-mode="tag"] > span { transform: scale(0); }
+.cursor-tag > span { display: grid; place-items: center; width: 5.5rem; height: 5.5rem; margin: -2.75rem 0 0 -2.75rem; border-radius: 9999px; background: linear-gradient(135deg, #f6447e, #5b1280); color: #fff; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; box-shadow: 0 18px 40px -12px rgb(214 36 95 / 0.8); transform: scale(0); transition: transform 0.4s cubic-bezier(.2,.9,.2,1.15); }
+.cursor-tag[data-mode="tag"] > span { transform: scale(1); }
+
+@keyframes word-in { from { transform: translateY(140%) rotate(7deg); } }
 @keyframes fade-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes page-in { from { opacity: 0.01; } to { opacity: 1; } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -16px; } }
+@keyframes twinkle { 0%, 100% { scale: 1; rotate: 0deg; } 50% { scale: 0.55; rotate: 90deg; } }
+
+/* The assistant: stars that twinkle, shards and islands that drift, and the launcher that arrives once the intro is over. */
+.chat-star { transform-box: fill-box; transform-origin: center; animation: twinkle 3.2s ease-in-out infinite; }
+.chat-bob { animation: bob 6s ease-in-out infinite; }
+.chat-bob-s { animation: bob 5s ease-in-out infinite; }
+.chat-launcher { animation: chat-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 2.4s both; }
+.chat-hello { animation: chat-hello 0.45s ease-out both; }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes chat-in { from { opacity: 0; transform: translateY(20px) scale(0.6); } }
+@keyframes chat-hello { from { opacity: 0; transform: translateX(12px); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal.pending { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+  .rise.pending .w > span { transform: none !important; }
+  /* A band of page text no longer moves, so it wraps instead: every item stays on screen. */
+  .ribbon[data-real] { overflow: visible; padding-inline: 1.25rem; }
+  .ribbon[data-real] > div { width: auto; flex-wrap: wrap; justify-content: center; transform: none !important; }
+  .ribbon[data-real] ul { flex-wrap: wrap; justify-content: center; flex-shrink: 1; min-width: 0; }
+  .ribbon[data-real] ul[aria-hidden] { display: none; }
+  .ribbon[data-real] li { flex-shrink: 1; min-width: 0; }
 }

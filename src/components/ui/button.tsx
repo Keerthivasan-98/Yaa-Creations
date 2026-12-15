@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ArrowUpRight } from 'lucide-react';
 import type { ComponentProps } from 'react';
+import { Roll } from '../type';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
@@ -28,9 +29,11 @@ export function Button({ variant, size, className, ...props }: ComponentProps<'b
 
 export function ButtonLink({ href, variant, size, className, children, arrow, ...props }: ComponentProps<typeof Link> & Style & { arrow?: boolean }) {
   const external = typeof href === 'string' && href.startsWith('http');
+  // A plain text label rolls its letters on hover; the link then carries the text as its name.
+  const text = typeof children === 'string' ? children : null;
   return (
-    <Link href={href} className={cn(buttonVariants({ variant, size }), className)} {...(external ? { target: '_blank', rel: 'noopener' } : {})} {...props}>
-      {children}
+    <Link href={href} aria-label={text ?? undefined} className={cn(buttonVariants({ variant, size }), className)} {...(external ? { target: '_blank', rel: 'noopener' } : {})} {...props}>
+      {text ? <Roll text={text} /> : children}
       {arrow && <ArrowUpRight aria-hidden className="size-4 transition-transform group-hover:rotate-45" />}
     </Link>
   );

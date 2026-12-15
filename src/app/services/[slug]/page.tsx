@@ -5,6 +5,7 @@ import { Chips, CtaBand, FaqSection, Heading, JsonLd, PageHero, Section, TextLin
 import { ButtonLink } from '@/components/ui/button';
 import { services } from '@/data/services';
 import { products } from '@/data/products';
+import { accentLast } from '@/components/type';
 import { meta, serviceLd } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -26,11 +27,11 @@ export default async function ServicePage({ params }: Props) {
   return (
     <>
       <JsonLd data={serviceLd(s.name, s.answer, `/services/${s.slug}`)} />
-      <PageHero eyebrow="Service" title={s.name} intro={s.short} crumbs={[['Services', '/services'], [s.name, `/services/${s.slug}`]]}>
+      <PageHero eyebrow="Service" title={accentLast(s.name)} intro={s.short} crumbs={[['Services', '/services'], [s.name, `/services/${s.slug}`]]}>
         <ButtonLink href={`/contact?service=${s.slug}#enquiry`} size="lg" arrow>Request a consultation</ButtonLink>
       </PageHero>
 
-      <Section>
+      <Section arc>
         <div className="wrap grid items-center gap-12 lg:grid-cols-[1.4fr_1fr]">
           <Reveal fx="left">
             <h2 className="h-section">What is {s.name.replace(/ Development$/, ' development')}?</h2>
@@ -46,7 +47,7 @@ export default async function ServicePage({ params }: Props) {
 
       <Section tone="ink">
         <div className="wrap">
-          <Heading title="What we deliver" />
+          <Heading title="What we *deliver*" />
           <div className="grid gap-5 sm:grid-cols-2">
             {s.offers.map(([t, d], i) => (
               <Reveal key={t} delay={i * 90} className="h-full">

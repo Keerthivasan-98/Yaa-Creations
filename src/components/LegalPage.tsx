@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { PageHero } from './site';
+import { accentLast } from './type';
 
 export default function LegalPage({ title, path, blocks, updated }: { title: string; path: string; blocks: string[][]; updated?: string }) {
   const out: ReactNode[] = [];
@@ -18,7 +19,7 @@ export default function LegalPage({ title, path, blocks, updated }: { title: str
   flush();
   return (
     <>
-      <PageHero eyebrow="Legal" title={title} intro={updated ? `Last updated: ${updated}` : 'YAA Creations'} crumbs={[[title, path]]} />
+      <PageHero eyebrow="Legal" title={accentLast(title)} intro={updated ? `Last updated: ${updated}` : 'YAA Creations'} crumbs={[[title, path]]} />
       <div className="bg-white py-16 md:py-24"><div className="wrap max-w-3xl">{out}</div></div>
     </>
   );

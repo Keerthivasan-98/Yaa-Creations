@@ -7,7 +7,7 @@ import { motion, useAnimationFrame } from 'motion/react';
 import { useStill } from '../motion';
 import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { products } from '@/data/products';
-import { cn } from '@/lib/utils';
+import { cn, wide } from '@/lib/utils';
 
 /** Publishes the pointer position as CSS variables: --x/--y light the grid, --rx/--ry tilt the stage. */
 export function HeroSection({ children, className }: { children: ReactNode; className?: string }) {
@@ -111,7 +111,7 @@ export function ProductStage() {
           <ellipse className="hero-comet" cx="130" cy="35" rx="128" ry="32" pathLength={100} stroke="#ff8e01" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
 
-        <motion.div className="relative grid touch-pan-y select-none place-items-center py-8"
+        <motion.div data-cursor="Drag" className="relative grid touch-pan-y select-none place-items-center py-8"
           onPanStart={() => { dragged.current = true; ring.current.drag = true; ring.current.target = null; }}
           onPan={(_, info) => { ring.current.angle += info.delta.x * 0.35; paint(); }}
           onPanEnd={() => { ring.current.drag = false; setTimeout(() => { dragged.current = false; }); }}
@@ -131,11 +131,11 @@ export function ProductStage() {
                   <span className="absolute left-3 top-3 z-10 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md">{p.industry}</span>
                   <span aria-hidden className="absolute right-4 top-3 z-10 font-display text-sm font-bold text-white/70">0{i + 1}</span>
                   {p.frame === 'phone' ? (
-                    <Image src={p.image} alt={p.imageAlt} fill priority={i === 0} sizes="340px" draggable={false} className="object-contain object-bottom px-3 pt-11 drop-shadow-2xl" />
+                    <Image src={p.image} alt={p.imageAlt} fill priority={i === 0} sizes={`${wide(21.5)}, 340px`} draggable={false} className="object-contain object-bottom px-3 pt-11 drop-shadow-2xl" />
                   ) : (
                     <div className="absolute left-[7%] top-[24%] w-[108%] -rotate-6 overflow-hidden rounded-xl bg-white shadow-[0_30px_50px_-15px_rgb(0_0_0/0.6)]">
                       <div aria-hidden className="flex gap-1 px-2.5 py-2">{['bg-pink', 'bg-ember', 'bg-ink/20'].map((c) => <span key={c} className={cn('size-2 rounded-full', c)} />)}</div>
-                      <Image src={p.image} alt={p.imageAlt} width={p.imageSize[0]} height={p.imageSize[1]} sizes="360px" draggable={false} className="h-auto w-full" />
+                      <Image src={p.image} alt={p.imageAlt} width={p.imageSize[0]} height={p.imageSize[1]} sizes={`${wide(22.5)}, 360px`} draggable={false} className="h-auto w-full" />
                     </div>
                   )}
                 </div>

@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { ButtonLink } from './ui/button';
 import ThemeToggle from './ThemeToggle';
+import { Roll } from './type';
 import { services } from '@/data/services';
 import { cn } from '@/lib/utils';
 
@@ -36,8 +37,8 @@ export default function Navbar() {
   useEffect(() => { dialog.current?.close(); setMenu(null); setScrolled(window.scrollY > 20); }, [path]);
 
   return (
-    <header className="themed fixed inset-x-0 top-0 z-50 px-3 pt-3">
-      <div className={cn('mx-auto flex h-16 max-w-[82.5rem] items-center justify-between gap-3 rounded-full border px-3 pl-5 transition duration-300 max-[19rem]:gap-1.5 max-[19rem]:pl-3',
+    <header className="themed fixed inset-x-0 top-0 z-50 px-3 pt-3 lg:px-[calc(clamp(2rem,3.5vw,5rem)-1.25rem)]">
+      <div className={cn('mx-auto flex h-16 max-w-[130.5rem] items-center justify-between gap-3 rounded-full border px-3 pl-5 transition duration-300 max-[19rem]:gap-1.5 max-[19rem]:pl-3',
         scrolled ? 'solid border-ink/10 bg-white text-ink shadow-xl shadow-ink/15' : 'border-transparent text-white')}>
         <Link href="/" aria-label="YAA Creations home" className="relative shrink-0">
           <Image src="/images/logo-light.png" alt="YAA Creations" width={141} height={44} priority className={cn('dark-only h-11 w-[8.8125rem] max-[19rem]:h-9 max-[19rem]:w-[7.25rem] transition-opacity', scrolled && 'opacity-0')} />
@@ -51,9 +52,9 @@ export default function Navbar() {
               onMouseEnter={() => { setHover(l.label); setMenu(l.children ? l.label : null); }}
               onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setMenu(null)}>
               {hover === l.label && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-current/10" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
-              <Link href={l.href} aria-current={active(l.href) ? 'page' : undefined} onClick={() => setMenu(null)}
-                className={cn('relative py-2.5 pl-2 text-[13px] font-semibold xl:pl-3.5 xl:text-sm', l.children ? 'pr-1' : 'pr-2 xl:pr-3.5', active(l.href) ? (scrolled ? 'text-brand' : 'text-ember') : 'opacity-85 hover:opacity-100')}>
-                {l.label}
+              <Link href={l.href} aria-label={l.label} aria-current={active(l.href) ? 'page' : undefined} onClick={() => setMenu(null)}
+                className={cn('relative py-2.5 pl-2 text-[13px] font-semibold xl:pl-3.5 xl:text-sm', l.children ? 'pr-1' : 'pr-2 xl:pr-3.5', scrolled ? '[--roll:var(--color-brand)]' : '[--roll:var(--color-ember)]', active(l.href) ? (scrolled ? 'text-brand' : 'text-ember') : 'opacity-85 hover:opacity-100')}>
+                <Roll text={l.label} />
               </Link>
               {l.children && (
                 <button type="button" aria-label={`Show ${l.label} menu`} aria-expanded={menu === l.label} onClick={() => setMenu(menu === l.label ? null : l.label)} className="relative grid size-6 place-items-center opacity-70 xl:mr-1.5">
@@ -79,7 +80,7 @@ export default function Navbar() {
 
         <div className="flex items-center gap-1.5">
           <ThemeToggle />
-          <Link href="/contact" className="hidden whitespace-nowrap px-3 py-2 text-sm font-semibold opacity-85 hover:opacity-100 sm:block lg:hidden xl:block">Contact Us</Link>
+          <Link href="/contact" aria-label="Contact Us" className={cn('hidden whitespace-nowrap px-3 py-2 text-sm font-semibold opacity-85 hover:opacity-100 sm:block lg:hidden xl:block', scrolled ? '[--roll:var(--color-brand)]' : '[--roll:var(--color-ember)]')}><Roll text="Contact Us" /></Link>
           <ButtonLink href="/contact#enquiry" className="hidden sm:inline-flex" arrow>Let’s Talk</ButtonLink>
           <button type="button" aria-label="Open menu" onClick={() => dialog.current?.showModal()} className="grid size-11 place-items-center rounded-full bg-current/10 lg:hidden"><Menu aria-hidden /></button>
         </div>

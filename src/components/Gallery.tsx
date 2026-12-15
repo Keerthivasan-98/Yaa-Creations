@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import { useStill } from './motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { photos, src, type Photo } from '@/data/gallery';
-import { cn } from '@/lib/utils';
+import { cn, wide } from '@/lib/utils';
 
 /** Decorative: the same photos appear, captioned, on the wall below. */
 export function FilmStrips() {
@@ -23,7 +23,7 @@ export function FilmStrips() {
           <motion.div key={r} style={{ x: still ? '0%' : r ? right : left }} className="flex w-max gap-3 border-y-[0.625rem] border-dashed border-black/40 bg-black/40 py-3 md:gap-5">
             {row.map((p) => (
               <div key={p.file} className="relative h-28 w-44 shrink-0 overflow-hidden rounded-lg sm:h-40 sm:w-60 lg:h-56 lg:w-80">
-                <Image src={src(p)} alt="" fill sizes="320px" className="object-cover" />
+                <Image src={src(p)} alt="" fill sizes={`${wide(20)}, 320px`} className="object-cover" />
               </div>
             ))}
           </motion.div>
@@ -69,11 +69,11 @@ export function PhotoWall() {
               exit={{ opacity: 0, scale: 0.85 }}
               whileHover={{ rotate: 0, scale: 1.05, zIndex: 10 }} whileTap={{ rotate: 0, scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 180, damping: 18 }}>
-              <button type="button" onClick={() => show(i)} aria-label={`Open photo: ${p.caption}`}
+              <button type="button" onClick={() => show(i)} data-cursor="View" aria-label={`Open photo: ${p.caption}`}
                 className="relative block w-full rounded-md bg-white p-2 pb-3 text-center shadow-[0_18px_40px_-18px_rgba(8,1,49,.45)] md:p-3 md:pb-4">
                 {/* a strip of tape holding the print */}
                 <span aria-hidden className={cn('absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 backdrop-blur-sm', i % 2 ? 'rotate-3 bg-ember/45' : '-rotate-3 bg-pink/40')} />
-                <Image src={src(p)} alt={p.caption} width={p.width} height={p.height} sizes="(max-width: 768px) 46vw, (max-width: 1280px) 30vw, 320px" className="h-auto w-full rounded-sm" />
+                <Image src={src(p)} alt={p.caption} width={p.width} height={p.height} sizes={`(max-width: 768px) 46vw, (max-width: 1280px) 30vw, ${wide(17)}, 320px`} className="h-auto w-full rounded-sm" />
                 <span className="mt-2 block font-display text-xs font-semibold text-ink sm:text-sm">{p.caption}</span>
               </button>
             </motion.li>

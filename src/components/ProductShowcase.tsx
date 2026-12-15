@@ -5,7 +5,7 @@ import { Reveal, Spotlight } from './motion';
 import { Chips } from './site';
 import { ButtonLink } from './ui/button';
 import { products } from '@/data/products';
-import { cn } from '@/lib/utils';
+import { cn, wide } from '@/lib/utils';
 
 const skins = [
   'from-[#f6447e] via-[#b01d63] to-[#5b1280]',
@@ -28,14 +28,14 @@ export default function ProductShowcase() {
               <div aria-hidden className="absolute -bottom-24 -left-20 size-72 rounded-full bg-white/10" />
               <Reveal fx="scale" className="relative flex w-full justify-center">
                 {p.frame === 'phone' ? (
-                  <Image src={p.image} alt={p.imageAlt} width={p.imageSize[0]} height={p.imageSize[1]} sizes="(max-width: 1024px) 90vw, 560px" priority={i === 0} className="h-[18rem] w-auto max-w-full object-contain drop-shadow-2xl transition duration-700 hover:-translate-y-2 md:h-[28rem]" />
+                  <Image src={p.image} alt={p.imageAlt} width={p.imageSize[0]} height={p.imageSize[1]} sizes={`(max-width: 1024px) 90vw, ${wide(35)}, 560px`} priority={i === 0} className="h-[18rem] w-auto max-w-full object-contain drop-shadow-2xl transition duration-700 hover:-translate-y-2 md:h-[28rem]" />
                 ) : (
                   <a href={p.url} {...outside} tabIndex={-1} aria-hidden className="mx-5 block w-full overflow-hidden rounded-2xl bg-white shadow-[0_35px_60px_-20px_rgb(0_0_0/0.6)] transition duration-700 hover:-translate-y-2 md:mx-8">
                     <span className="flex items-center gap-1.5 px-3 py-2.5">
                       {['bg-pink', 'bg-ember', 'bg-ink/20'].map((c) => <span key={c} className={cn('size-2.5 rounded-full', c)} />)}
                       <span className="ml-2 truncate rounded-full bg-paper px-3 py-0.5 text-xs text-[#4f466b]">{host(p.url)}</span>
                     </span>
-                    <Image src={p.image} alt={p.imageAlt} width={p.imageSize[0]} height={p.imageSize[1]} sizes="(max-width: 1024px) 90vw, 560px" priority={i === 0} className="h-auto w-full" />
+                    <Image src={p.image} alt={p.imageAlt} width={p.imageSize[0]} height={p.imageSize[1]} sizes={`(max-width: 1024px) 90vw, ${wide(35)}, 560px`} priority={i === 0} className="h-auto w-full" />
                   </a>
                 )}
               </Reveal>
@@ -44,7 +44,7 @@ export default function ProductShowcase() {
             <div className="flex min-w-0 flex-col items-start justify-center gap-4 p-6 md:p-12">
               <p className="rounded-full bg-paper px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand">{p.industry}</p>
               <div>
-                <h3 id={`${p.slug}-name`} className="text-4xl font-bold tracking-tight md:text-5xl">{p.name}</h3>
+                <h3 id={`${p.slug}-name`} className="fs-name font-bold tracking-tight">{p.name}</h3>
                 <p className="mt-1 font-semibold text-[#4f466b]">{p.category}</p>
               </div>
               <p className="text-lg text-[#4f466b]">{p.summary}</p>
@@ -53,7 +53,7 @@ export default function ProductShowcase() {
                 <span className="sr-only">(opens the {p.name} website)</span>
               </a>
               <div className="flex flex-wrap gap-3">
-                <ButtonLink href={p.url} aria-label={`Visit the ${p.name} website`} arrow>Visit website</ButtonLink>
+                <ButtonLink href={p.url} aria-label={`Visit website: ${p.name}`} arrow>Visit website</ButtonLink>
                 <ButtonLink href={p.demo ?? `/contact?product=${p.slug}#enquiry`} variant="outline" aria-label={`Request a demo of ${p.name}`}>Request a demo</ButtonLink>
               </div>
               {p.stores && (

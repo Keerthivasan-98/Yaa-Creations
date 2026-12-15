@@ -7,9 +7,9 @@ export const metadata = meta('Insights – AI & Software Development Blog', 'Art
 export default function Insights() {
   return (
     <>
-      <PageHero eyebrow="Insights" title="Explore Ideas. Discover Innovation." crumbs={[['Insights', '/insights']]}
+      <PageHero eyebrow="Insights" title="Explore Ideas. *Discover Innovation.*" crumbs={[['Insights', '/insights']]}
         intro="Practical notes on AI, software engineering and automation." />
-      <Section tone="paper"><div className="wrap"><Heading title="Latest articles" /><BlogList /></div></Section>
+      <Section tone="paper" arc><div className="wrap"><Heading title="Latest *articles*" /><BlogList /></div></Section>
       <CtaBand />
     </>
   );

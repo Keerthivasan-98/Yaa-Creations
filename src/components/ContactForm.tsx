@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
 import { Button } from './ui/button';
@@ -19,6 +19,14 @@ export default function ContactForm() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [failure, setFailure] = useState('');
   const [trap, setTrap] = useState('');
+  const done = useRef<HTMLDivElement>(null);
+
+  // The confirmation is much shorter than the form it replaces: bring it into view and move focus to it, so it is seen and read out.
+  useEffect(() => {
+    if (state !== 'sent') return;
+    done.current?.scrollIntoView({ block: 'nearest' });
+    done.current?.focus({ preventScroll: true });
+  }, [state]);
 
   // Preselect from links such as /contact?service=ui-ux-design or ?product=docmotez
   useEffect(() => {
@@ -80,8 +88,9 @@ export default function ContactForm() {
 
   if (state === 'sent') {
     return (
-      <div role="status" className="py-10 text-center">
-        <LottieLight src={success} loop={false} autoplay aria-hidden className="mx-auto size-40" />
+      <div ref={done} role="status" tabIndex={-1} className="scroll-mt-24 scroll-mb-6 py-10 text-center outline-none">
+        {/* The animation fills its box, so the box sets the size. */}
+        <div aria-hidden className="mx-auto size-40"><LottieLight src={success} loop={false} autoplay /></div>
         <p className="mt-4 font-display text-2xl font-bold">Thank you. Your enquiry has been sent to our team.</p>
         <Button variant="outline" className="mt-6" onClick={() => setState('idle')}>Send another</Button>
       </div>

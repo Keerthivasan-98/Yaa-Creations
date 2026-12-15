@@ -7,7 +7,7 @@ export const metadata = meta('Frequently Asked Questions', 'Answers about YAA Cr
 export default function Faqs() {
   return (
     <>
-      <PageHero eyebrow="Resources" title="Answers before you ask" intro="The essentials about our company, services and how we work." crumbs={[['FAQs', '/faqs']]} />
+      <PageHero eyebrow="Resources" title="Answers *before you ask*" intro="The essentials about our company, services and how we work." crumbs={[['FAQs', '/faqs']]} />
       <FaqSection faqs={faqs} />
       <CtaBand />
     </>

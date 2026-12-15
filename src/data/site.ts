@@ -28,6 +28,9 @@ export const site = {
 
 export const tel = (n: string) => `tel:${n.replace(/[^+\d]/g, '')}`;
 
+/** WhatsApp click-to-chat link to the main number; the optional text is the message the visitor starts with. */
+export const whatsapp = (text?: string) => `https://wa.me/${site.phone.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+
 export const stats = [
   { value: 100, suffix: '+', label: 'Successful Projects' },
   { value: 95, suffix: '%', label: 'Client Satisfaction' },

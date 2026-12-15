@@ -25,7 +25,7 @@ export default async function Article({ params }: Props) {
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, datePublished: post.date, dateModified: post.updated ?? post.date, articleSection: post.category, mainEntityOfPage: abs(`/insights/${post.slug}`), image: abs('/opengraph-image'), author: org, publisher: org }} />
-      <PageHero eyebrow={post.category} title={post.title} intro={post.excerpt} crumbs={[['Insights', '/insights'], [post.title, `/insights/${post.slug}`]]} />
+      <PageHero article eyebrow={post.category} title={post.title} intro={post.excerpt} crumbs={[['Insights', '/insights'], [post.title, `/insights/${post.slug}`]]} />
       <div className="bg-white py-14 md:py-24">
         <article className="wrap max-w-3xl">
           <p className="mb-6 text-sm text-slate-500">
@@ -51,8 +51,8 @@ export default async function Article({ params }: Props) {
       {post.faqs && <FaqSection tone="paper" faqs={post.faqs} />}
       <Section tone="paper">
         <div className="wrap">
-          <Heading title="Related articles" />
-          <div className="grid gap-5 md:grid-cols-3">{related.map((p) => <PostCard key={p.slug} post={p} />)}</div>
+          <Heading title="Related *articles*" />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((p) => <PostCard key={p.slug} post={p} />)}</div>
         </div>
       </Section>
       <CtaBand />
