@@ -87,7 +87,7 @@ export default function ServicesRail() {
             const skin = skins[i % skins.length];
             return (
               <li key={s.slug} className="[.is-rail>&]:w-[min(78vw,25rem)]">
-                <Link href={`/services/${s.slug}`} aria-label={`Explore Service: ${s.name}`} data-cursor="Open"
+                <Link href={`/services/${s.slug}`} data-cursor="Open"
                   className={cn('rail-card group relative flex h-full min-h-[21.25rem] flex-col overflow-hidden rounded-[28px] p-(--pad) [--pad:1.25rem] sm:[--pad:2rem] shadow-xl shadow-indigo-950/10 transition duration-500 hover:-translate-y-2 [.is-rail_&]:min-h-0', skin)}>
                   <span className="relative -mx-(--pad) -mt-(--pad) block min-h-36 flex-1 overflow-hidden [.is-rail_&]:min-h-[4.5rem]">
                     <Image src={`/images/services/${s.slug}.webp`} alt={serviceImageAlt[s.slug]} fill sizes={`${wide(25)}, (min-width: 640px) 400px, 78vw`} loading={near ? 'eager' : 'lazy'}

@@ -4,8 +4,9 @@ import Script from 'next/script';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Chat from '@/components/chat/Chat';
-import { Cursor, Intro, RouteCurtain } from '@/components/chrome';
-import { ScrollProgress, SmoothScroll } from '@/components/motion';
+import { Intro } from '@/components/chrome';
+import Deferred from '@/components/Deferred';
+import { ScrollProgress } from '@/components/motion';
 import { JsonLd } from '@/components/site';
 import { organizationLd } from '@/lib/seo';
 import { site } from '@/data/site';
@@ -38,14 +39,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <Intro />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
-        <SmoothScroll />
         <ScrollProgress />
         <Navbar />
         <main id="main">{children}</main>
         <Footer />
         <Chat />
-        <RouteCurtain />
-        <Cursor />
+        <Deferred />
         <JsonLd data={organizationLd()} />
         {ga && (
           <>

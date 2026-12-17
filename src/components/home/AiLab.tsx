@@ -56,9 +56,9 @@ export default function AiLab() {
         {aiCapabilities.map(([title, text], i) => (
           <li key={title} className="border-b border-white/10">
             <button type="button" onClick={() => setOn(i)} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)} aria-expanded={i === on} className="relative flex w-full gap-4 py-4 text-left">
-              <span className={cn('pt-1 text-xs font-bold transition', i === on ? 'text-ember' : 'text-white/35')}>{String(i + 1).padStart(2, '0')}</span>
+              <span className={cn('pt-1 text-xs font-bold transition', i === on ? 'text-ember' : 'text-white/60')}>{String(i + 1).padStart(2, '0')}</span>
               <span className="flex-1">
-                <span className={cn('block font-display text-xl font-semibold transition md:text-2xl', i === on ? 'translate-x-1 text-white' : 'text-white/55')}>{title}</span>
+                <span className={cn('block font-display text-xl font-semibold transition md:text-2xl', i === on ? 'translate-x-1 text-white' : 'text-white/70')}>{title}</span>
                 <span className={cn('grid transition-all duration-500', i === on ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
                   <span className="overflow-hidden text-white/65">{text}</span>
                 </span>

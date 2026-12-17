@@ -42,11 +42,9 @@ export default function Home() {
       <section aria-label="Company figures" className="themed bg-ink py-14 text-white">
         <dl className="wrap grid grid-cols-2 gap-y-10 lg:grid-cols-4 lg:divide-x lg:divide-white/10">
           {stats.map((s, i) => (
-            <Reveal key={s.label} delay={i * 100}>
-              <div className="flex flex-col-reverse items-center text-center">
-                <dt className="mt-2 text-sm font-semibold uppercase tracking-widest text-white/55">{s.label}</dt>
-                <dd className="text-gradient font-display fs-figure font-bold tracking-tight"><Counter value={s.value} suffix={s.suffix} /></dd>
-              </div>
+            <Reveal key={s.label} delay={i * 100} className="flex flex-col-reverse items-center text-center">
+              <dt className="mt-2 text-sm font-semibold uppercase tracking-widest text-white/70">{s.label}</dt>
+              <dd className="text-gradient font-display fs-figure font-bold tracking-tight"><Counter value={s.value} suffix={s.suffix} /></dd>
             </Reveal>
           ))}
         </dl>

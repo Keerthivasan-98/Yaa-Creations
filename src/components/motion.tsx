@@ -3,39 +3,13 @@
 import { Fragment, useEffect, useRef, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { usePathname } from 'next/navigation';
 import { animate, motion, useAnimationFrame, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 import { accentStyle, accentWords } from './type';
 import { cn } from '@/lib/utils';
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
 const watchReduce = (cb: () => void) => { const m = matchMedia(REDUCE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); };
 /** Use where the preference changes rendered styles: false on the server and during hydration, so both match. */
 export const useStill = () => useSyncExternalStore(watchReduce, () => matchMedia(REDUCE).matches, () => false);
-
-export function SmoothScroll() {
-  const path = usePathname();
-  const lenis = useRef<Lenis | null>(null);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const l = new Lenis({ lerp: 0.1, anchors: true, prevent: (el) => el.tagName === 'DIALOG' });
-    lenis.current = l;
-    l.on('scroll', ScrollTrigger.update);
-    const tick = (t: number) => l.raf(t * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-    return () => { gsap.ticker.remove(tick); l.destroy(); lenis.current = null; };
-  }, []);
-  useEffect(() => {
-    lenis.current?.resize();
-    if (!location.hash) lenis.current?.scrollTo(0, { immediate: true });
-  }, [path]);
-  return null;
-}
 
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
@@ -158,10 +132,18 @@ export function Parallax({ children, amount = 60, className }: { children: React
 /** Words light up one by one as you scroll through the paragraph. */
 export function ScrollText({ text, className }: { text: string; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
-  useGSAP(() => {
+  // GSAP is fetched after the first paint, so it never counts against the page load.
+  useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    gsap.fromTo('span', { opacity: 0.16 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top 80%', end: 'bottom 55%', scrub: true } });
-  }, { scope: ref });
+    let off = false;
+    let ctx: { revert: () => void } | undefined;
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ default: gsap }, { ScrollTrigger }]) => {
+      if (off) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => { gsap.fromTo('span', { opacity: 0.6 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top 80%', end: 'bottom 55%', scrub: true } }); }, ref);
+    });
+    return () => { off = true; ctx?.revert(); };
+  }, []);
   return <p ref={ref} className={className}>{text.split(' ').map((w, i) => <span key={i}>{w} </span>)}</p>;
 }
 

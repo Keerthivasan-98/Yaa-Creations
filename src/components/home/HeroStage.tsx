@@ -131,7 +131,7 @@ export function ProductStage() {
                   <span className="absolute left-3 top-3 z-10 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md">{p.industry}</span>
                   <span aria-hidden className="absolute right-4 top-3 z-10 font-display text-sm font-bold text-white/70">0{i + 1}</span>
                   {p.frame === 'phone' ? (
-                    <Image src={p.image} alt={p.imageAlt} fill priority={i === 0} sizes={`${wide(21.5)}, 340px`} draggable={false} className="object-contain object-bottom px-3 pt-11 drop-shadow-2xl" />
+                    <Image src={p.image} alt={p.imageAlt} fill priority={i < 3} sizes={`${wide(21.5)}, 340px`} draggable={false} className="object-contain object-bottom px-3 pt-11 drop-shadow-2xl" />
                   ) : (
                     <div className="absolute left-[7%] top-[24%] w-[108%] -rotate-6 overflow-hidden rounded-xl bg-white shadow-[0_30px_50px_-15px_rgb(0_0_0/0.6)]">
                       <div aria-hidden className="flex gap-1 px-2.5 py-2">{['bg-pink', 'bg-ember', 'bg-ink/20'].map((c) => <span key={c} className={cn('size-2 rounded-full', c)} />)}</div>

@@ -157,11 +157,9 @@ export function Achievements() {
     <>
       <dl className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {highlights.map((h, i) => (
-          <Reveal key={h.label} fx="scale" delay={i * 90} className="h-full">
-            <div className="flex h-full flex-col-reverse justify-end rounded-[28px] border border-(--line) bg-white p-5 md:p-8">
-              <dt className="mt-2 text-sm text-(--muted)">{h.label}</dt>
-              <dd className="whitespace-nowrap font-display fs-name font-bold tracking-tight text-brand max-[20rem]:text-2xl">{h.value}</dd>
-            </div>
+          <Reveal key={h.label} fx="scale" delay={i * 90} className="flex h-full flex-col-reverse justify-end rounded-[28px] border border-(--line) bg-white p-5 md:p-8">
+            <dt className="mt-2 text-sm text-(--muted)">{h.label}</dt>
+            <dd className="whitespace-nowrap font-display fs-name font-bold tracking-tight text-brand max-[20rem]:text-2xl">{h.value}</dd>
           </Reveal>
         ))}
       </dl>

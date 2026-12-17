@@ -29,7 +29,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="fade-in [--d:500ms]">
+        <div className="fade-in [--d:0ms]">
           <ProductStage />
         </div>
       </div>

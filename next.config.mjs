@@ -31,6 +31,7 @@ const redirects = {
 export default {
   outputFileTracingRoot: import.meta.dirname,
   poweredByHeader: false,
+  experimental: { inlineCss: true },
   images: { formats: ['image/avif', 'image/webp'] },
   async redirects() {
     return [
