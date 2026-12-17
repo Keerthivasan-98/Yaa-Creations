@@ -301,3 +301,7 @@ html[data-intro] .word > span { animation: word-hold calc(var(--d, 0ms) + 60ms) 
   .ribbon[data-real] ul[aria-hidden] { display: none; }
   .ribbon[data-real] li { flex-shrink: 1; min-width: 0; }
 }
+
+/* Hero product demos: SVG elements turn and scale about their own centre. */
+.demo-svg [data-t], .demo-svg [data-spin] { transform-box: fill-box; transform-origin: center; }
+.demo-svg text { font-family: var(--font-body), system-ui, sans-serif; }

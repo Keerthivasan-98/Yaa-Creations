@@ -1,12 +1,16 @@
 'use client';
 // The hero's interactive parts: a pointer-reactive section and a continuously turning 3D ring of the company's own products.
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion, useAnimationFrame } from 'motion/react';
+import { motion } from 'motion/react';
 import { useStill } from '../motion';
 import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { products } from '@/data/products';
+import { DEMO_SECONDS, type DemoConfig } from '@/data/heroDemos';
+
+type DemoSlug = DemoConfig['slug'];
 import { cn, wide } from '@/lib/utils';
 
 /** Publishes the pointer position as CSS variables: --x/--y light the grid, --rx/--ry tilt the stage. */
@@ -25,8 +29,11 @@ export function HeroSection({ children, className }: { children: ReactNode; clas
   return <section onPointerMove={move} className={className}>{children}</section>;
 }
 
+// The demo code is fetched only after the page has loaded, so it never counts against the first paint.
+const ProductDemo = dynamic(() => import('./demos/ProductDemo'), { ssr: false });
+
 const STEP = 360 / products.length;
-const SPEED = STEP / 3800; // degrees per millisecond: a new product reaches the front every 3.8s
+const mod = (n: number) => ((n % products.length) + products.length) % products.length;
 // One accent per card, all drawn from the logo palette.
 const skins = [
   { art: 'from-[#f6447e] via-[#b01d63] to-[#5b1280]', text: 'text-brand' },
@@ -53,13 +60,26 @@ function pose(i: number, angle: number) {
 
 export function ProductStage() {
   const count = products.length;
-  const [front, setFront] = useState(0);
+  const [front, setFront] = useState(0); // the card nearest the front, while the ring moves
+  const [active, setActive] = useState<number | null>(null); // the card whose story is playing; null while the ring moves
+  const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);
+  const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [hidden, setHidden] = useState(false);
   const still = useStill();
+  const paused = !playing || hover || focused || !inView || hidden;
+  const root = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const shades = useRef<(HTMLSpanElement | null)[]>([]);
-  const ring = useRef({ angle: 0, target: null as number | null, rest: 0, slow: false, focus: false, drag: false });
+  const bars = useRef<(HTMLSpanElement | null)[]>([]);
+  const ring = useRef({ angle: 0, target: null as number | null, drag: false });
   const dragged = useRef(false);
+  const raf = useRef(0);
+  const last = useRef(0);
+  const clock = useRef<Animation | null>(null);
+  const next = useRef(() => {});
 
   const paint = () => {
     const { angle } = ring.current;
@@ -69,38 +89,79 @@ export function ProductStage() {
       if (el) Object.assign(el.style, card);
       if (shades.current[i]) shades.current[i]!.style.opacity = String(shade);
     });
-    setFront(((Math.round(-angle / STEP) % count) + count) % count);
+    setFront(mod(Math.round(-angle / STEP)));
   };
 
-  useAnimationFrame((_, delta) => {
+  // Eases the ring to its target, then starts that card's story.
+  const tick = (now: number) => {
     const r = ring.current;
-    const dt = Math.min(delta, 50);
-    if (r.drag) return;
-    if (r.target !== null) {
-      const left = r.target - r.angle;
-      r.angle = Math.abs(left) < 0.15 ? r.target : r.angle + left * Math.min(1, dt / 140);
-      if (r.angle === r.target) { r.target = null; r.rest = 1800; }
-    } else if (r.rest > 0) {
-      r.rest -= dt;
-      return;
-    } else if (playing && !still && !r.focus) {
-      r.angle -= SPEED * dt * (r.slow ? 0.3 : 1);
-    } else return;
+    const dt = Math.min(now - (last.current || now), 50);
+    last.current = now;
+    if (r.target === null || r.drag) { raf.current = 0; last.current = 0; return; }
+    const left = r.target - r.angle;
+    r.angle = Math.abs(left) < 0.15 ? r.target : r.angle + left * Math.min(1, dt / 140);
     paint();
-  });
+    if (r.angle === r.target) { r.target = null; raf.current = 0; last.current = 0; setActive(mod(Math.round(-r.angle / STEP))); return; }
+    raf.current = requestAnimationFrame(tick);
+  };
+  const run = () => { if (!raf.current) raf.current = requestAnimationFrame(tick); };
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   /** Turns the ring the short way until product `k` faces the visitor. */
   const show = (k: number) => {
     const r = ring.current;
-    const t = -k * STEP;
+    const t = -mod(k) * STEP;
     const target = t + 360 * Math.round((r.angle - t) / 360);
-    if (still) { r.angle = target; paint(); } else r.target = target;
+    setActive(null);
+    if (still) { r.angle = target; paint(); } else { r.target = target; run(); }
   };
+  next.current = () => show(mod((active ?? front) + 1));
+
+  // Start the first story once the page has loaded and the browser is idle. With reduced motion the cards stay still pictures.
+  useEffect(() => {
+    if (still) return;
+    let id = 0;
+    const go = () => {
+      const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      const start = () => { setReady(true); setActive(0); };
+      // A short beat after load, so the first story never competes with the page becoming usable.
+      id = window.setTimeout(() => { if (idle) idle(start, { timeout: 2000 }); else start(); }, 3500);
+    };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    return () => { window.removeEventListener('load', go); window.clearTimeout(id); };
+  }, [still]);
+
+  // Pause while the hero is off screen or the tab is in the background.
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => setInView(entries[entries.length - 1].isIntersecting), { threshold: 0.2 });
+    io.observe(root.current!);
+    const vis = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', vis);
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', vis); };
+  }, []);
+
+  // The clock: one eight-second animation on the active product's progress bar. When it ends, the next product comes round.
+  useEffect(() => {
+    if (active === null || !ready || still) return;
+    const bar = bars.current[active];
+    if (!bar) return;
+    const a = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: DEMO_SECONDS * 1000, fill: 'forwards', easing: 'linear' });
+    clock.current = a;
+    a.finished.then(() => next.current()).catch(() => {});
+    return () => { a.cancel(); clock.current = null; };
+  }, [active, ready, still]);
+  useEffect(() => {
+    const a = clock.current;
+    if (!a) return;
+    if (paused) a.pause(); else if (a.playState === 'paused') a.play();
+  }, [paused, active]);
 
   return (
-    <div role="group" aria-roledescription="carousel" aria-label="Our products" className="relative"
-      onFocus={(e) => { if (e.target.matches(':focus-visible')) ring.current.focus = true; }}
-      onBlur={() => { ring.current.focus = false; }}>
+    <div ref={root} role="group" aria-roledescription="carousel" aria-label="Our products" className="relative"
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }}
+      onPointerLeave={() => setHover(false)}
+      onFocus={(e) => { if (e.target.matches(':focus-visible')) setFocused(true); }}
+      onBlur={() => setFocused(false)}>
       <div className="relative transition-transform duration-300 ease-out [transform:perspective(75rem)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))]">
         {/* glow behind, turntable underneath */}
         <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -112,9 +173,14 @@ export function ProductStage() {
         </svg>
 
         <motion.div data-cursor="Drag" className="relative grid touch-pan-y select-none place-items-center py-8"
-          onPanStart={() => { dragged.current = true; ring.current.drag = true; ring.current.target = null; }}
+          onPanStart={() => { dragged.current = true; ring.current.drag = true; ring.current.target = null; setActive(null); }}
           onPan={(_, info) => { ring.current.angle += info.delta.x * 0.35; paint(); }}
-          onPanEnd={() => { ring.current.drag = false; setTimeout(() => { dragged.current = false; }); }}
+          onPanEnd={(_, info) => {
+            // Swipe: settle on the card the ring was heading for.
+            ring.current.drag = false;
+            show(Math.round(-(ring.current.angle + info.velocity.x * 0.12) / STEP));
+            setTimeout(() => { dragged.current = false; });
+          }}
           onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); } }}>
           {products.map((p, i) => {
             const skin = skins[i % skins.length];
@@ -122,8 +188,6 @@ export function ProductStage() {
             const isFront = i === front;
             return (
               <div key={p.slug} ref={(el) => { cards.current[i] = el; }} style={first.card}
-                onPointerEnter={(e) => { if (e.pointerType === 'mouse') ring.current.slow = true; }}
-                onPointerLeave={() => { ring.current.slow = false; }}
                 className="solid relative flex aspect-[3/4.1] w-[clamp(14.5rem,min(64%,calc((100svh-20rem)*0.68)),21rem)] lg:w-[clamp(14.5rem,min(55%,calc((100svh-20rem)*0.68)),21rem)] @container flex-col overflow-hidden rounded-[30px] bg-white p-2 text-left text-ink shadow-[0_45px_80px_-30px_rgb(0_0_0/0.9)] [grid-area:1/1]">
                 <div className={cn('relative min-h-0 flex-1 overflow-hidden rounded-[24px] bg-gradient-to-br', skin.art)}>
                   <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full border-[1.25rem] border-white/10" />
@@ -138,6 +202,7 @@ export function ProductStage() {
                       <Image src={p.image} alt={p.imageAlt} width={p.imageSize[0]} height={p.imageSize[1]} sizes={`${wide(22.5)}, 360px`} draggable={false} className="h-auto w-full" />
                     </div>
                   )}
+                  {ready && !still && active === i && <div className="absolute inset-0 animate-in fade-in duration-500"><ProductDemo slug={p.slug as DemoSlug} paused={paused} getTime={() => Number(clock.current?.currentTime ?? 0)} /></div>}
                 </div>
                 <div className="px-3 pb-2 pt-3">
                   <div className="flex items-center justify-between gap-2">
@@ -168,7 +233,9 @@ export function ProductStage() {
       <div className="relative z-[110] mt-5 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
         {products.map((p, i) => (
           <button key={p.slug} type="button" aria-label={`Show ${p.name}`} aria-current={i === front} onClick={() => show(i)}
-            className={cn('grid min-h-11 min-w-7 place-items-center rounded-full text-xs font-semibold transition sm:min-h-9 sm:border sm:px-3.5', i === front ? 'solid text-white sm:border-transparent sm:bg-gradient-to-r sm:from-brand sm:to-plum' : 'text-white/65 hover:text-white sm:border-white/15')}>
+            className={cn('relative grid min-h-11 min-w-7 place-items-center overflow-hidden rounded-full text-xs font-semibold transition sm:min-h-9 sm:border sm:px-3.5', i === front ? 'solid text-white sm:border-transparent sm:bg-gradient-to-r sm:from-brand sm:to-plum' : 'text-white/65 hover:text-white sm:border-white/15')}>
+            {/* this product's progress through its eight-second story */}
+            <span aria-hidden ref={(el) => { bars.current[i] = el; }} className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-ember" />
             <span aria-hidden className={cn('h-1.5 rounded-full transition-all sm:hidden', i === front ? 'w-7 bg-gradient-to-r from-pink to-ember' : 'w-1.5 bg-white/40')} />
             <span className="max-sm:hidden">{p.name}</span>
           </button>
