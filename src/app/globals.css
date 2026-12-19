@@ -301,3 +301,28 @@ html[data-intro] .word > span { animation: word-hold calc(var(--d, 0ms) + 60ms) 
   .ribbon[data-real] ul[aria-hidden] { display: none; }
   .ribbon[data-real] li { flex-shrink: 1; min-width: 0; }
 }
+
+/* Hero "One day, five apps". Scenes are drawn finished; these only play while a scene is the active one. */
+.day-scene * { transform-box: fill-box; transform-origin: center; }
+.day-scene[data-on="true"] .d-pop { animation: d-pop 0.7s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: var(--d, 0s); }
+.day-scene[data-on="true"] .d-pop.d-float { animation: d-pop 0.7s cubic-bezier(.2,.9,.3,1.2) both, d-float 4s ease-in-out infinite; animation-delay: var(--d, 0s), calc(var(--d, 0s) + 0.8s); }
+.day-scene[data-on="true"] .d-sparkle { animation: d-pop 0.6s ease-out both; animation-delay: var(--d, 0s); }
+.day-scene[data-on="true"] .d-scan { animation: d-scan 1.1s ease-in-out infinite alternate; }
+.day-scene[data-on="true"] .d-beam { animation: d-beam 2.6s ease-in-out infinite alternate; }
+.day-scene[data-on="true"] .d-twinkle { animation: d-twinkle 2.4s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+.day-scene[data-on="true"] .d-healed { animation: d-fade-in 0.5s ease both 1s; }
+.day-scene[data-on="true"] .d-fly { animation: d-fly 0.8s ease-out both; animation-delay: var(--d, 0s); }
+.day-scene[data-on="true"] .d-bounce { animation: d-bounce 0.7s cubic-bezier(.3,.6,.4,1) infinite alternate; }
+.day-scene .d-was { opacity: 0; }
+.day-scene[data-on="true"] .d-was { animation: d-fade-out 0.3s ease both 1.8s; }
+.day-scene[data-on="true"] .d-now { animation: d-pop 0.5s cubic-bezier(.2,.9,.3,1.3) both 1.9s; }
+.day[data-paused="true"] .day-scene * { animation-play-state: paused; }
+@keyframes d-pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes d-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes d-scan { from { transform: translateY(0); } to { transform: translateY(36px); } }
+@keyframes d-beam { from { opacity: 0.12; } to { opacity: 0.34; } }
+@keyframes d-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+@keyframes d-fade-in { from { opacity: 0; } }
+@keyframes d-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes d-fly { from { opacity: 0; transform: translate(-12px, 8px); } }
+@keyframes d-bounce { from { transform: translateY(0); } to { transform: translateY(-46px); } }

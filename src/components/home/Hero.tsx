@@ -1,5 +1,5 @@
 import Waves from './Waves';
-import { HeroSection, ProductStage } from './HeroStage';
+import DayStage, { HeroSection } from './DayStage';
 import { Magnetic, Words } from '../motion';
 import { ButtonLink } from '../ui/button';
 
@@ -18,10 +18,10 @@ export default function Hero() {
             <span className="size-2 shrink-0 animate-pulse rounded-full bg-ember" />Engineering Intelligent Digital Experiences
           </p>
           <h1 className="mx-auto max-w-3xl font-bold leading-[1.04] tracking-[-0.04em] fs-hero lg:fs-hero-split">
-            <Words text="Building Intelligent Technology for a *Smarter Tomorrow.*" delay={100} />
+            <Words text="Technology that works from *9 to 9.*" delay={100} />
           </h1>
           <p className="fade-in mx-auto mt-6 max-w-xl text-base text-white/75 [--d:700ms] sm:text-lg lg:mx-0 [@media(max-height:700px)]:mt-4">
-            We transform ambitious business ideas into powerful digital solutions through AI, custom software engineering and intelligent automation.
+            Attendance, appointments, dental care, sports and astrology. Five products from YAA Creations, following one ordinary day in India.
           </p>
           <div className="fade-in mt-8 flex flex-wrap justify-center gap-3 [--d:850ms] lg:justify-start [@media(max-height:700px)]:mt-5">
             <Magnetic><ButtonLink href="/contact#enquiry" size="lg" arrow>Let’s Build Something Great</ButtonLink></Magnetic>
@@ -30,7 +30,7 @@ export default function Hero() {
         </div>
 
         <div className="fade-in [--d:0ms]">
-          <ProductStage />
+          <DayStage />
         </div>
       </div>
     </HeroSection>
